@@ -308,12 +308,7 @@ function resetForm() {
   checkForm();
 }
 
-// App start
-getWorks();
-getCategories();
-
-const token = sessionStorage.getItem("token");
-if (token) {
+function setupEditMode() {
   showEditMode();
   setupLogout();
   setupOpenModal();
@@ -324,6 +319,14 @@ if (token) {
   setupImageInput();
   setupFormChecks();
   setupAddWorkForm();
+}
+// App start
+getWorks();
+getCategories();
+
+const token = sessionStorage.getItem("token");
+if (token) {
+  setupEditMode();
 } else {
   login.textContent = "login";
 }
