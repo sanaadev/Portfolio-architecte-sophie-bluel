@@ -136,69 +136,14 @@ if (token) {
   closeModalOutside();
   addPhoto();
   backToGalleryView();
+  checkImage();
+  setupFormChecks();
+  sendNewWork()
 } else {
   login.textContent = "login";
 }
 
-// Check the selected file and show its preview
-fileInput.addEventListener("change", () => {
-  let file = fileInput.files[0];
-  if (!file) {
-    return;
-  }
-  const allowedTypes = ["image/png", "image/jpeg"];
-  if (file.size > 4 * 1024 * 1024) {
-    errorFile.textContent = "Image trop lourde (4 Mo max)";
-    fileInput.value = "";
-    return;
-  }
-  if (!allowedTypes.includes(file.type)) {
-    errorFile.textContent = "Format non accepté (jpg,png)";
-    fileInput.value = "";
-    return;
-  }
-  errorFile.textContent = "";
-  imgPhotoZone.src = URL.createObjectURL(file);
-  imgPhotoZone.classList.remove("hidden");
-  txtAddPhoto.classList.add("hidden");
-  iconPhoto.classList.add("hidden");
-  typePhoto.classList.add("hidden");
-  checkForm();
-});
 
-// Update the submit button state when the title or the category changes
-titleInput.addEventListener("input", () => {
-  checkForm();
-});
-
-categorySelect.addEventListener("change", () => {
-  checkForm();
-});
-
-// Send the new work to the API and display it
-addProjectForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const formData = new FormData();
-  formData.append("title", titleInput.value);
-  formData.append("image", fileInput.files[0]);
-  formData.append("category", categorySelect.value);
-  const response = await fetch(urlApi + "works", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + sessionStorage.getItem("token") },
-    body: formData,
-  });
-
-  if (response.ok) {
-    const newWork = await response.json();
-    displayWork(newWork);
-    formView.classList.add("hidden");
-    galleryView.classList.remove("hidden");
-    resetForm();
-  } else {
-    errorForm.textContent =
-      "Erreur lors de l'ajout. Reconnectez-vous et réessayez.";
-  }
-});
 
 // Show the edit mode elements when the user is logged in
 function showEditMode() {
@@ -208,6 +153,7 @@ function showEditMode() {
   myProjects.classList.add("space-edit-mode");
   editButton.classList.remove("hidden");
 }
+
 // Log out on click and reload the page
 function setupLogout() {
   login.addEventListener("click", (event) => {
@@ -216,6 +162,7 @@ function setupLogout() {
     window.location.reload();
   });
 }
+
 // Open the modal
 function openModal() {
   editButton.addEventListener("click", () => {
@@ -259,6 +206,69 @@ function backToGalleryView() {
     formView.classList.add("hidden");
     galleryView.classList.remove("hidden");
     resetForm();
+  });
+}
+
+// Update the submit button state when the title or the category changes
+function setupFormChecks() {
+  titleInput.addEventListener("input", checkForm);
+  categorySelect.addEventListener("change", checkForm);
+}
+
+// Check the selected file and show its preview
+function checkImage() {
+  const allowedTypes = ["image/png", "image/jpeg"];
+
+  fileInput.addEventListener("change", () => {
+    let file = fileInput.files[0];
+    if (!file) {
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      errorFile.textContent = "Image trop lourde (4 Mo max)";
+      fileInput.value = "";
+      return;
+    }
+    if (!allowedTypes.includes(file.type)) {
+      errorFile.textContent = "Format non accepté (jpg,png)";
+      fileInput.value = "";
+      return;
+    }
+    errorFile.textContent = "";
+    imgPhotoZone.src = URL.createObjectURL(file);
+    imgPhotoZone.classList.remove("hidden");
+    txtAddPhoto.classList.add("hidden");
+    iconPhoto.classList.add("hidden");
+    typePhoto.classList.add("hidden");
+    checkForm();
+  });
+}
+
+// Send the new work to the API and display it
+function sendNewWork() {
+  addProjectForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const formData = new FormData();
+    formData.append("title", titleInput.value);
+    formData.append("image", fileInput.files[0]);
+    formData.append("category", categorySelect.value);
+    const response = await fetch(urlApi + "works", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + sessionStorage.getItem("token") },
+      body: formData,
+    });
+
+    if (response.ok) {
+      const newWork = await response.json();
+      displayWork(newWork);
+      formView.classList.add("hidden");
+      galleryView.classList.remove("hidden");
+      resetForm();
+    } else {
+      errorForm.textContent =
+        "Erreur lors de l'ajout. Reconnectez-vous et réessayez.";
+    }
   });
 }
 
