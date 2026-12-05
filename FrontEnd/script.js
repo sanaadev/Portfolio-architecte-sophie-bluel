@@ -22,13 +22,12 @@ const addProjectForm = document.querySelector(".add-project-form");
 const errorFile = document.querySelector(".error-file");
 const errorForm = document.querySelector(".error-form");
 const myProjects = document.querySelector(".myprojects");
-let works = [];
 const urlApi = "http://localhost:5678/api/";
 
 // Fetch all works from the API and display them
 async function getWorks() {
   const response = await fetch(urlApi + "works");
-  works = await response.json();
+  const works = await response.json();
   works.forEach((work) => {
     displayWork(work);
   });
@@ -37,6 +36,26 @@ async function getWorks() {
 // Display a work in the gallery and in the modal, with its delete button
 function displayWork(work) {
   const figureElement = createGalleryFigure(work);
+  createThumbnail(work, figureElement);
+}
+
+// Create the work's figure in the gallery
+function createGalleryFigure(work) {
+  const figureElement = document.createElement("figure");
+  figureElement.dataset.category = work.categoryId;
+  const imageElement = document.createElement("img");
+  imageElement.src = work.imageUrl;
+  imageElement.alt = work.title;
+  const captionElement = document.createElement("figcaption");
+  captionElement.textContent = work.title;
+  gallery.appendChild(figureElement);
+  figureElement.appendChild(imageElement);
+  figureElement.appendChild(captionElement);
+  return figureElement;
+}
+
+// Create the work's thumbnail in the modal, with its delete button
+function createThumbnail(work, figureElement) {
   const thumbnail = document.createElement("figure");
   thumbnail.classList.add("thumbnail");
   const thumbnailImage = document.createElement("img");
@@ -70,21 +89,6 @@ async function deleteWork(id, figureElement, thumbnail) {
     figureElement.remove();
     thumbnail.remove();
   }
-}
-
-// Create the work's figure in the gallery
-function createGalleryFigure(work) {
-  const figureElement = document.createElement("figure");
-  figureElement.dataset.category = work.categoryId;
-  const imageElement = document.createElement("img");
-  imageElement.src = work.imageUrl;
-  imageElement.alt = work.title;
-  const captionElement = document.createElement("figcaption");
-  captionElement.textContent = work.title;
-  gallery.appendChild(figureElement);
-  figureElement.appendChild(imageElement);
-  figureElement.appendChild(captionElement);
-  return figureElement;
 }
 
 // Fetch categories from the API, then create the filter buttons and the select options
@@ -162,7 +166,7 @@ function setupLogout() {
   });
 }
 
-// Open the modal
+// Open the modal when clicking on the edit button
 function setupOpenModal() {
   editButton.addEventListener("click", () => {
     modalOverlay.classList.remove("hidden");
@@ -331,6 +335,7 @@ function setupEditMode() {
   setupFormChecks();
   setupAddWorkForm();
 }
+
 // App start
 getWorks();
 getCategories();
