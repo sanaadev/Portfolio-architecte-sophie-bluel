@@ -25,7 +25,6 @@ const myProjects = document.querySelector(".myprojects");
 let works = [];
 const urlApi = "http://localhost:5678/api/";
 
-
 // Fetch all works from the API and display them
 async function getWorks() {
   const response = await fetch(urlApi + "works");
@@ -156,18 +155,27 @@ function setupLogout() {
 function openModal() {
   editButton.addEventListener("click", () => {
     modalOverlay.classList.remove("hidden");
-    formView.classList.add("hidden");
-    galleryView.classList.remove("hidden");
+    showGalleryView();
   });
 }
 
 function addPhoto() {
   addPhotoButton.addEventListener("click", () => {
-    galleryView.classList.add("hidden");
-    formView.classList.remove("hidden");
+    showFormView();
   });
 }
 
+// Show the gallery view of the modal and hide the form view
+function showGalleryView() {
+  formView.classList.add("hidden");
+  galleryView.classList.remove("hidden");
+}
+
+// Show the form view of the modal and hide the gallery view
+function showFormView() {
+  formView.classList.remove("hidden");
+  galleryView.classList.add("hidden");
+}
 // Hide the modal and reset the add form
 function closeModal() {
   modalOverlay.classList.add("hidden");
@@ -192,8 +200,7 @@ function closeModalOutside() {
 
 function backToGalleryView() {
   backButton.addEventListener("click", () => {
-    formView.classList.add("hidden");
-    galleryView.classList.remove("hidden");
+    showGalleryView();
     resetForm();
   });
 }
@@ -209,7 +216,7 @@ function checkImage() {
   const allowedTypes = ["image/png", "image/jpeg"];
 
   fileInput.addEventListener("change", () => {
-    let file = fileInput.files[0];
+    const file = fileInput.files[0];
     if (!file) {
       return;
     }
@@ -219,11 +226,13 @@ function checkImage() {
       fileInput.value = "";
       return;
     }
+
     if (!allowedTypes.includes(file.type)) {
       errorFile.textContent = "Format non accepté (jpg,png)";
       fileInput.value = "";
       return;
     }
+
     errorFile.textContent = "";
     imgPhotoZone.src = URL.createObjectURL(file);
     imgPhotoZone.classList.remove("hidden");
@@ -251,8 +260,7 @@ function sendNewWork() {
     if (response.ok) {
       const newWork = await response.json();
       displayWork(newWork);
-      formView.classList.add("hidden");
-      galleryView.classList.remove("hidden");
+      showGalleryView();
       resetForm();
     } else {
       errorForm.textContent =
