@@ -129,114 +129,137 @@ getCategories();
 
 const token = sessionStorage.getItem("token");
 if (token) {
+  showEditMode();
+  setupLogout();
+  openModal();
+  closeButtonModal();
+  closeModalOutside();
+  addPhoto();
+  backToGalleryView();
+} else {
+  login.textContent = "login";
+}
+
+// Check the selected file and show its preview
+fileInput.addEventListener("change", () => {
+  let file = fileInput.files[0];
+  if (!file) {
+    return;
+  }
+  const allowedTypes = ["image/png", "image/jpeg"];
+  if (file.size > 4 * 1024 * 1024) {
+    errorFile.textContent = "Image trop lourde (4 Mo max)";
+    fileInput.value = "";
+    return;
+  }
+  if (!allowedTypes.includes(file.type)) {
+    errorFile.textContent = "Format non accepté (jpg,png)";
+    fileInput.value = "";
+    return;
+  }
+  errorFile.textContent = "";
+  imgPhotoZone.src = URL.createObjectURL(file);
+  imgPhotoZone.classList.remove("hidden");
+  txtAddPhoto.classList.add("hidden");
+  iconPhoto.classList.add("hidden");
+  typePhoto.classList.add("hidden");
+  checkForm();
+});
+
+// Update the submit button state when the title or the category changes
+titleInput.addEventListener("input", () => {
+  checkForm();
+});
+
+categorySelect.addEventListener("change", () => {
+  checkForm();
+});
+
+// Send the new work to the API and display it
+addProjectForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData();
+  formData.append("title", titleInput.value);
+  formData.append("image", fileInput.files[0]);
+  formData.append("category", categorySelect.value);
+  const response = await fetch(urlApi + "works", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + sessionStorage.getItem("token") },
+    body: formData,
+  });
+
+  if (response.ok) {
+    const newWork = await response.json();
+    displayWork(newWork);
+    formView.classList.add("hidden");
+    galleryView.classList.remove("hidden");
+    resetForm();
+  } else {
+    errorForm.textContent =
+      "Erreur lors de l'ajout. Reconnectez-vous et réessayez.";
+  }
+});
+
+// Show the edit mode elements when the user is logged in
+function showEditMode() {
   login.textContent = "logout";
   editMode.classList.remove("hidden");
   filters.classList.add("hidden");
   myProjects.classList.add("space-edit-mode");
   editButton.classList.remove("hidden");
-
-  // Log out and reload the page
+}
+// Log out on click and reload the page
+function setupLogout() {
   login.addEventListener("click", (event) => {
     event.preventDefault();
     sessionStorage.removeItem("token");
     window.location.reload();
   });
-
-  // Open the modal
+}
+// Open the modal
+function openModal() {
   editButton.addEventListener("click", () => {
     modalOverlay.classList.remove("hidden");
     formView.classList.add("hidden");
     galleryView.classList.remove("hidden");
   });
+}
 
-  // Close the modal with the close buttons
-  closeButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      modalOverlay.classList.add("hidden");
-      resetForm();
-    });
-  });
-
-  // Close the modal when clicking outside of it
-  modalOverlay.addEventListener("click", (event) => {
-    if (event.target === modalOverlay) {
-      modalOverlay.classList.add("hidden");
-      resetForm();
-    }
-  });
-
+function addPhoto() {
   addPhotoButton.addEventListener("click", () => {
     galleryView.classList.add("hidden");
     formView.classList.remove("hidden");
   });
+}
 
+// Hide the modal and reset the add form
+function closeModal() {
+  modalOverlay.classList.add("hidden");
+  resetForm();
+}
+
+// Close the modal with the close buttons
+function closeButtonModal() {
+  closeButtons.forEach((button) => {
+    button.addEventListener("click", closeModal);
+  });
+}
+
+// Close the modal when clicking outside of it
+function closeModalOutside() {
+  modalOverlay.addEventListener("click", (event) => {
+    if (event.target === modalOverlay) {
+      closeModal();
+    }
+  });
+}
+
+function backToGalleryView() {
   backButton.addEventListener("click", () => {
     formView.classList.add("hidden");
     galleryView.classList.remove("hidden");
     resetForm();
   });
-
-  // Check the selected file and show its preview
-  fileInput.addEventListener("change", () => {
-    let file = fileInput.files[0];
-    if (!file) {
-      return;
-    }
-    const allowedTypes = ["image/png", "image/jpeg"];
-    if (file.size > 4 * 1024 * 1024) {
-      errorFile.textContent = "Image trop lourde (4 Mo max)";
-      fileInput.value = "";
-      return;
-    }
-    if (!allowedTypes.includes(file.type)) {
-      errorFile.textContent = "Format non accepté (jpg,png)";
-      fileInput.value = "";
-      return;
-    }
-    errorFile.textContent = "";
-    imgPhotoZone.src = URL.createObjectURL(file);
-    imgPhotoZone.classList.remove("hidden");
-    txtAddPhoto.classList.add("hidden");
-    iconPhoto.classList.add("hidden");
-    typePhoto.classList.add("hidden");
-    checkForm();
-  });
-
-  // Update the submit button state when the title or the category changes
-  titleInput.addEventListener("input", () => {
-    checkForm();
-  });
-
-  categorySelect.addEventListener("change", () => {
-    checkForm();
-  });
-
-  // Send the new work to the API and display it
-  addProjectForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const formData = new FormData();
-    formData.append("title", titleInput.value);
-    formData.append("image", fileInput.files[0]);
-    formData.append("category", categorySelect.value);
-    const response = await fetch(urlApi + "works", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + sessionStorage.getItem("token") },
-      body: formData,
-    });
-
-    if (response.ok) {
-      const newWork = await response.json();
-      displayWork(newWork);
-      formView.classList.add("hidden");
-      galleryView.classList.remove("hidden");
-      resetForm();
-    } else {
-      errorForm.textContent =
-        "Erreur lors de l'ajout. Reconnectez-vous et réessayez.";
-    }
-  });
-} else {
-  login.textContent = "login";
 }
 
 // Enable the submit button only if all fields are filled, and show a message if the form is incomplete
