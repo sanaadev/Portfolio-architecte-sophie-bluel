@@ -25,6 +25,7 @@ const myProjects = document.querySelector(".myprojects");
 let works = [];
 const urlApi = "http://localhost:5678/api/";
 
+
 // Fetch all works from the API and display them
 async function getWorks() {
   const response = await fetch(urlApi + "works");
@@ -33,20 +34,10 @@ async function getWorks() {
     displayWork(work);
   });
 }
-getWorks();
 
 // Display a work in the gallery and in the modal, with its delete button
 function displayWork(work) {
-  let figureElement = document.createElement("figure");
-  figureElement.dataset.category = work.categoryId;
-  let imageElement = document.createElement("img");
-  imageElement.src = work.imageUrl;
-  imageElement.alt = work.title;
-  let captionElement = document.createElement("figcaption");
-  captionElement.textContent = work.title;
-  gallery.appendChild(figureElement);
-  figureElement.appendChild(imageElement);
-  figureElement.appendChild(captionElement);
+  const figureElement = createGalleryFigure(work);
   let thumbnail = document.createElement("figure");
   thumbnail.classList.add("thumbnail");
   let thumbnailImage = document.createElement("img");
@@ -63,23 +54,39 @@ function displayWork(work) {
   thumbnail.appendChild(deleteButton);
   deleteButton.addEventListener("click", async (event) => {
     event.preventDefault();
-    let removeProjects = await fetch(
-      urlApi + "works/" + deleteButton.dataset.id,
-      {
-        method: "delete",
-        headers: {
-          Authorization: "Bearer " + sessionStorage.getItem("token"),
-        },
-      },
-    );
-    // Remove the project from the page only if the API confirms the deletion
-    if (removeProjects.ok) {
-      figureElement.remove();
-      thumbnail.remove();
-    }
+    deleteWork(work.id, figureElement, thumbnail);
   });
 }
 
+// Delete a work through the API, then remove it from the gallery and the modal
+async function deleteWork(id, figureElement, thumbnail) {
+  let removeProjects = await fetch(urlApi + "works/" + id, {
+    method: "delete",
+    headers: {
+      Authorization: "Bearer " + sessionStorage.getItem("token"),
+    },
+  });
+  // Remove the project from the page only if the API confirms the deletion
+  if (removeProjects.ok) {
+    figureElement.remove();
+    thumbnail.remove();
+  }
+}
+
+// Create the work's figure in the gallery
+function createGalleryFigure(work) {
+  let figureElement = document.createElement("figure");
+  figureElement.dataset.category = work.categoryId;
+  let imageElement = document.createElement("img");
+  imageElement.src = work.imageUrl;
+  imageElement.alt = work.title;
+  let captionElement = document.createElement("figcaption");
+  captionElement.textContent = work.title;
+  gallery.appendChild(figureElement);
+  figureElement.appendChild(imageElement);
+  figureElement.appendChild(captionElement);
+  return figureElement;
+}
 // Fetch categories from the API, then create the filter buttons and the select options
 async function getCategories() {
   let response = await fetch(urlApi + "categories");
@@ -89,11 +96,7 @@ async function getCategories() {
   buttonAll.classList.add("filter-button", "active");
   filters.appendChild(buttonAll);
   buttonAll.addEventListener("click", function () {
-    let buttons = document.querySelectorAll(".filter-button");
-    buttons.forEach((button) => {
-      button.classList.remove("active");
-    });
-    buttonAll.classList.add("active");
+    setActiveButton(buttonAll);
     let figures = document.querySelectorAll(".gallery figure");
     figures.forEach((figure) => {
       figure.style.display = "";
@@ -109,11 +112,7 @@ async function getCategories() {
     filters.appendChild(buttonFilters);
     categorySelect.appendChild(optionSelect);
     buttonFilters.addEventListener("click", function () {
-      let buttons = document.querySelectorAll(".filter-button");
-      buttons.forEach((button) => {
-        button.classList.remove("active");
-      });
-      buttonFilters.classList.add("active");
+      setActiveButton(buttonFilters);
       let figures = document.querySelectorAll(".gallery figure");
       figures.forEach((figure) => {
         if (Number(figure.dataset.category) === category.id) {
@@ -125,25 +124,15 @@ async function getCategories() {
     });
   });
 }
-getCategories();
 
-const token = sessionStorage.getItem("token");
-if (token) {
-  showEditMode();
-  setupLogout();
-  openModal();
-  closeButtonModal();
-  closeModalOutside();
-  addPhoto();
-  backToGalleryView();
-  checkImage();
-  setupFormChecks();
-  sendNewWork()
-} else {
-  login.textContent = "login";
+// Highlight the clicked filter button
+function setActiveButton(clickedButton) {
+  let buttons = document.querySelectorAll(".filter-button");
+  buttons.forEach((button) => {
+    button.classList.remove("active");
+  });
+  clickedButton.classList.add("active");
 }
-
-
 
 // Show the edit mode elements when the user is logged in
 function showEditMode() {
@@ -305,4 +294,24 @@ function resetForm() {
   errorFile.textContent = "";
   errorForm.textContent = "";
   checkForm();
+}
+
+// App start
+getWorks();
+getCategories();
+
+const token = sessionStorage.getItem("token");
+if (token) {
+  showEditMode();
+  setupLogout();
+  openModal();
+  closeButtonModal();
+  closeModalOutside();
+  addPhoto();
+  backToGalleryView();
+  checkImage();
+  setupFormChecks();
+  sendNewWork();
+} else {
+  login.textContent = "login";
 }
