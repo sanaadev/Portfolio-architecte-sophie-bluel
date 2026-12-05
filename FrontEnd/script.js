@@ -152,14 +152,14 @@ function setupLogout() {
 }
 
 // Open the modal
-function openModal() {
+function setupOpenModal() {
   editButton.addEventListener("click", () => {
     modalOverlay.classList.remove("hidden");
     showGalleryView();
   });
 }
 
-function addPhoto() {
+function setupAddPhotoButton() {
   addPhotoButton.addEventListener("click", () => {
     showFormView();
   });
@@ -183,14 +183,14 @@ function closeModal() {
 }
 
 // Close the modal with the close buttons
-function closeButtonModal() {
+function setupCloseButtons() {
   closeButtons.forEach((button) => {
     button.addEventListener("click", closeModal);
   });
 }
 
 // Close the modal when clicking outside of it
-function closeModalOutside() {
+function setupCloseOutside() {
   modalOverlay.addEventListener("click", (event) => {
     if (event.target === modalOverlay) {
       closeModal();
@@ -198,7 +198,7 @@ function closeModalOutside() {
   });
 }
 
-function backToGalleryView() {
+function setupBackButton() {
   backButton.addEventListener("click", () => {
     showGalleryView();
     resetForm();
@@ -212,7 +212,7 @@ function setupFormChecks() {
 }
 
 // Check the selected file and show its preview
-function checkImage() {
+function setupImageInput() {
   const allowedTypes = ["image/png", "image/jpeg"];
 
   fileInput.addEventListener("change", () => {
@@ -244,7 +244,7 @@ function checkImage() {
 }
 
 // Send the new work to the API and display it
-function sendNewWork() {
+function setupAddWorkForm() {
   addProjectForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData();
@@ -312,14 +312,14 @@ const token = sessionStorage.getItem("token");
 if (token) {
   showEditMode();
   setupLogout();
-  openModal();
-  closeButtonModal();
-  closeModalOutside();
-  addPhoto();
-  backToGalleryView();
-  checkImage();
+  setupOpenModal();
+  setupCloseButtons();
+  setupCloseOutside();
+  setupAddPhotoButton();
+  setupBackButton();
+  setupImageInput();
   setupFormChecks();
-  sendNewWork();
+  setupAddWorkForm();
 } else {
   login.textContent = "login";
 }
