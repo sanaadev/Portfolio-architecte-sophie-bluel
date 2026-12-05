@@ -95,12 +95,9 @@ async function getCategories() {
   buttonAll.textContent = "Tous";
   buttonAll.classList.add("filter-button", "active");
   filters.appendChild(buttonAll);
-  buttonAll.addEventListener("click", function () {
+  buttonAll.addEventListener("click", () => {
     setActiveButton(buttonAll);
-    const figures = document.querySelectorAll(".gallery figure");
-    figures.forEach((figure) => {
-      figure.style.display = "";
-    });
+    showAllWorks();
   });
   categories.forEach((category) => {
     const buttonFilters = document.createElement("button");
@@ -111,17 +108,30 @@ async function getCategories() {
     optionSelect.value = category.id;
     filters.appendChild(buttonFilters);
     categorySelect.appendChild(optionSelect);
-    buttonFilters.addEventListener("click", function () {
+    buttonFilters.addEventListener("click", () => {
       setActiveButton(buttonFilters);
-      const figures = document.querySelectorAll(".gallery figure");
-      figures.forEach((figure) => {
-        if (Number(figure.dataset.category) === category.id) {
-          figure.style.display = "";
-        } else {
-          figure.style.display = "none";
-        }
-      });
+      filterWorks(category.id);
     });
+  });
+}
+
+// Show all the works of the gallery
+function showAllWorks() {
+  const figures = document.querySelectorAll(".gallery figure");
+  figures.forEach((figure) => {
+    figure.style.display = "";
+  });
+}
+
+// Show only the works of the selected category
+function filterWorks(categoryId) {
+  const figures = document.querySelectorAll(".gallery figure");
+  figures.forEach((figure) => {
+    if (Number(figure.dataset.category) === categoryId) {
+      figure.style.display = "";
+    } else {
+      figure.style.display = "none";
+    }
   });
 }
 
@@ -308,6 +318,7 @@ function resetForm() {
   checkForm();
 }
 
+// Prepare everything for the edit mode when the user is logged in
 function setupEditMode() {
   showEditMode();
   setupLogout();
