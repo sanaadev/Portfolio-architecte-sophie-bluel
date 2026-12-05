@@ -1,16 +1,23 @@
 const urlApi = "http://localhost:5678/api/";
-let loginForm = document.querySelector(".login-form");
-let inputEmail = document.getElementById("email");
-let inputPassword = document.getElementById("password");
-let errorMessage = document.querySelector(".error-message");
+const loginForm = document.querySelector(".login-form");
+const inputEmail = document.getElementById("email");
+const inputPassword = document.getElementById("password");
+const errorMessage = document.querySelector(".error-message");
+
+// Log in when the form is submitted
+function setupLoginForm() {
+  loginForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    loginUser();
+  });
+}
 
 // Send the email and password to the API, then store the token and go to the home page
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  let email = inputEmail.value;
-  let password = inputPassword.value;
+async function loginUser() {
+  const email = inputEmail.value;
+  const password = inputPassword.value;
   try {
-    let response = await fetch(urlApi + "users/login", {
+    const response = await fetch(urlApi + "users/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: email, password: password }),
@@ -20,10 +27,14 @@ loginForm.addEventListener("submit", async (event) => {
       sessionStorage.setItem("token", data.token);
       window.location.href = "index.html";
     } else {
-      errorMessage.textContent = "Erreur dans l'identifiant ou le mot de passe.";
+      errorMessage.textContent =
+        "Erreur dans l'identifiant ou le mot de passe.";
     }
   } catch (error) {
     errorMessage.textContent =
       "Impossible de contacter le serveur, veuillez recommencer.";
   }
-});
+}
+
+// App start
+setupLoginForm();
