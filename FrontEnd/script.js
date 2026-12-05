@@ -37,12 +37,12 @@ async function getWorks() {
 // Display a work in the gallery and in the modal, with its delete button
 function displayWork(work) {
   const figureElement = createGalleryFigure(work);
-  let thumbnail = document.createElement("figure");
+  const thumbnail = document.createElement("figure");
   thumbnail.classList.add("thumbnail");
-  let thumbnailImage = document.createElement("img");
+  const thumbnailImage = document.createElement("img");
   thumbnailImage.src = work.imageUrl;
   thumbnailImage.alt = work.title;
-  let deleteButton = document.createElement("button");
+  const deleteButton = document.createElement("button");
   deleteButton.classList.add("delete-button");
   deleteButton.dataset.id = work.id;
   const trashIcon = document.createElement("i");
@@ -51,7 +51,7 @@ function displayWork(work) {
   modalGallery.appendChild(thumbnail);
   thumbnail.appendChild(thumbnailImage);
   thumbnail.appendChild(deleteButton);
-  deleteButton.addEventListener("click", async (event) => {
+  deleteButton.addEventListener("click", (event) => {
     event.preventDefault();
     deleteWork(work.id, figureElement, thumbnail);
   });
@@ -59,7 +59,7 @@ function displayWork(work) {
 
 // Delete a work through the API, then remove it from the gallery and the modal
 async function deleteWork(id, figureElement, thumbnail) {
-  let removeProjects = await fetch(urlApi + "works/" + id, {
+  const removeProjects = await fetch(urlApi + "works/" + id, {
     method: "delete",
     headers: {
       Authorization: "Bearer " + sessionStorage.getItem("token"),
@@ -74,45 +74,46 @@ async function deleteWork(id, figureElement, thumbnail) {
 
 // Create the work's figure in the gallery
 function createGalleryFigure(work) {
-  let figureElement = document.createElement("figure");
+  const figureElement = document.createElement("figure");
   figureElement.dataset.category = work.categoryId;
-  let imageElement = document.createElement("img");
+  const imageElement = document.createElement("img");
   imageElement.src = work.imageUrl;
   imageElement.alt = work.title;
-  let captionElement = document.createElement("figcaption");
+  const captionElement = document.createElement("figcaption");
   captionElement.textContent = work.title;
   gallery.appendChild(figureElement);
   figureElement.appendChild(imageElement);
   figureElement.appendChild(captionElement);
   return figureElement;
 }
+
 // Fetch categories from the API, then create the filter buttons and the select options
 async function getCategories() {
-  let response = await fetch(urlApi + "categories");
-  let categories = await response.json();
-  let buttonAll = document.createElement("button");
+  const response = await fetch(urlApi + "categories");
+  const categories = await response.json();
+  const buttonAll = document.createElement("button");
   buttonAll.textContent = "Tous";
   buttonAll.classList.add("filter-button", "active");
   filters.appendChild(buttonAll);
   buttonAll.addEventListener("click", function () {
     setActiveButton(buttonAll);
-    let figures = document.querySelectorAll(".gallery figure");
+    const figures = document.querySelectorAll(".gallery figure");
     figures.forEach((figure) => {
       figure.style.display = "";
     });
   });
   categories.forEach((category) => {
-    let buttonFilters = document.createElement("button");
+    const buttonFilters = document.createElement("button");
     buttonFilters.textContent = category.name;
     buttonFilters.classList.add("filter-button");
-    let optionSelect = document.createElement("option");
+    const optionSelect = document.createElement("option");
     optionSelect.textContent = category.name;
     optionSelect.value = category.id;
     filters.appendChild(buttonFilters);
     categorySelect.appendChild(optionSelect);
     buttonFilters.addEventListener("click", function () {
       setActiveButton(buttonFilters);
-      let figures = document.querySelectorAll(".gallery figure");
+      const figures = document.querySelectorAll(".gallery figure");
       figures.forEach((figure) => {
         if (Number(figure.dataset.category) === category.id) {
           figure.style.display = "";
@@ -126,7 +127,7 @@ async function getCategories() {
 
 // Highlight the clicked filter button
 function setActiveButton(clickedButton) {
-  let buttons = document.querySelectorAll(".filter-button");
+  const buttons = document.querySelectorAll(".filter-button");
   buttons.forEach((button) => {
     button.classList.remove("active");
   });
@@ -159,6 +160,7 @@ function setupOpenModal() {
   });
 }
 
+// Show the add form when clicking on "Ajouter une photo"
 function setupAddPhotoButton() {
   addPhotoButton.addEventListener("click", () => {
     showFormView();
@@ -176,6 +178,7 @@ function showFormView() {
   formView.classList.remove("hidden");
   galleryView.classList.add("hidden");
 }
+
 // Hide the modal and reset the add form
 function closeModal() {
   modalOverlay.classList.add("hidden");
@@ -198,6 +201,7 @@ function setupCloseOutside() {
   });
 }
 
+// Go back to the gallery view and reset the form
 function setupBackButton() {
   backButton.addEventListener("click", () => {
     showGalleryView();
